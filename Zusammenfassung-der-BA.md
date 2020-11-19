@@ -21,7 +21,7 @@
 * Asynchrone Laufzeit -> Keine prozessualen Abhängigkeiten
 
 ### Entwicklungskonzept
-![Entwicklungskonzept](C:\Users\redor\Documents\THKoelnDIS\5.Semester\DIS18_Projekt\Entwicklungskonzept.png)
+
 
 ### Extrahierung der XPath Terme über Entwicklerwerkzeuge des Browsers
 
