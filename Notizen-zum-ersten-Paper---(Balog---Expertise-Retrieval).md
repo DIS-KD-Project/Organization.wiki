@@ -48,7 +48,7 @@ Beide Ansätze können Verbessert werden:
 * 	Entity retrieval
 * 	Web people search
 * 	Expertise matching:
-* * 	Wie finden wir angesichts einer Aufgabe oder mehrerer Aufgaben ein Expertenteam, das die Aufgabe(n) erfüllt? Z.b.: inhaltsbezogene Rankings von Experten und Themen mit Einschränkungen wie Vielfalt, Arbeitsbelastung usw.
+* 	Wie finden wir angesichts einer Aufgabe oder mehrerer Aufgaben ein Expertenteam, das die Aufgabe(n) erfüllt? Z.b.: inhaltsbezogene Rankings von Experten und Themen mit Einschränkungen wie Vielfalt, Arbeitsbelastung usw.
 
 
 ## Kapitel 5
@@ -140,117 +140,89 @@ Fokus liegt auf P(q|e), also der Wahrscheinlichkeit, dass query topic q mithilfe
  
  
  
-##### Docoment model: ruft das Dokument ab, was das Topic des Fachwissens am besten beschreibt und bestimmt dann die Kandidaten, welche mit diesem Dokument verbunden sind als mögliche Experten.
-•	Versucht zu errechnen, wie wahrscheinlich es ist das ein Kandidat eine query q produziert hat (anhand des Produkts aller Terme innerhalb der Query)
-•	 
-•	Man muss ein sogenanntes smoothing durchführen, da man nicht mit einer Wahrscheinlichkeit von 0 weiterrechnen kann:
+##### Docoment model: 
+
+* Ruft das Dokument ab, was das Topic des Fachwissens am besten beschreibt und bestimmt dann die Kandidaten, welche mit diesem Dokument verbunden sind als mögliche Experten.
+* Versucht zu errechnen, wie wahrscheinlich es ist das ein Kandidat eine query q produziert hat (anhand des Produkts aller Terme innerhalb der Query)
+* Man muss ein sogenanntes smoothing durchführen, da man nicht mit einer Wahrscheinlichkeit von 0 weiterrechnen kann:
  
-•	P(t|e) ist die Wahrscheinlichkeit eines Terms bei einem Kandidaten. P(t) ist die Wahrscheinlichkeit eines Terms innerhalb des Dokumentes-Repositorys und λ (Lambda) ist der smoothing Parameter. 
-•	Um (Pt|e) berechnen zu können, werden Dokumente wie eine Brücke zwischen Term t und Kandidaten e benutzt:
+* P(t|e) ist die Wahrscheinlichkeit eines Terms bei einem Kandidaten. P(t) ist die Wahrscheinlichkeit eines Terms innerhalb des Dokumentes-Repositorys und λ (Lambda) ist der smoothing Parameter. 
+* Um (Pt|e) berechnen zu können, werden Dokumente wie eine Brücke zwischen Term t und Kandidaten e benutzt:
  
- 
- 
-•	Das heißt, dass die Wahrscheinlichkeit einen Term auszuwählen der einem Kandidaten gegeben wurde, auf der Stärke des gleichzeitigen Auftretens von Term und Kandidaten in einem Dokument (P(t|d,e)), gewichtet nach der Stärke der Verbindung zwischen Dokument und Kandidat (P(d|e)).  basiert.
- 
-•	Wir können also sagen, dass term t von einem Kandidaten e generiert wurde, in dem er ein  Dokuments d  von der Dokumentensammlung mit der Wahrscheinlichkeit P(d|e)  generierte und dann wurde der Term t von dem Dokument d mit der Wahrscheinlichkeit P(t|d,e) generiert. 
- 
- 
-•	Wenn man dies alles zusammenfügt erhalten wir die Finale Formel für die Einschätzung, einer Query angesichts des Kandidaten Models:
- 
- 
+* Das heißt, dass die Wahrscheinlichkeit einen Term auszuwählen der einem Kandidaten gegeben wurde, auf der Stärke des gleichzeitigen Auftretens von Term und Kandidaten in einem Dokument (P(t|d,e)), gewichtet nach der Stärke der Verbindung zwischen Dokument und Kandidat (P(d|e)).  basiert.
+* Wir können also sagen, dass term t von einem Kandidaten e generiert wurde, in dem er ein  Dokuments d  von der Dokumentensammlung mit der Wahrscheinlichkeit P(d|e)  generierte und dann wurde der Term t von dem Dokument d mit der Wahrscheinlichkeit P(t|d,e) generiert. 
  
 -> Beide Modelle ignorieren mögliche Beziehungen zwischen Worten und Kandidaten, welche in einem Dokument vorkommen 
  
 -> es gibt extra entwickelte Dokument Repräsentation, die die Distanz zwischen Query Termen und Kandidaten errechnen und das Gewicht der Abhängigkeit der Query und der Kandidaten zu bestimmen.
  
-Angesichts eines einzelnen Terms t sieht die Formel wie folgt aus: 
- 
- 
-•	N = Länge des Dokuments. 
-•	δd(i, t) = Indikatorfunktion. 1 =  wenn Term an der Position i im Dokument t ist, sonst 0.
-•	Z = Normalisierung Konstante, die dafür sorgt, dass eine Verteilung gewährleistet ist. 
-•	K(t,e) = non-uniform Funktion. Kann zur Konstanten Funktion 1/N konvertiert werden
+
+
+* 	N = Länge des Dokuments. 
+* 	δd(i, t) = Indikatorfunktion. 1 =  wenn Term an der Position i im Dokument t ist, sonst 0.
+* 	Z = Normalisierung Konstante, die dafür sorgt, dass eine Verteilung gewährleistet ist. 
+* 	K(t,e) = non-uniform Funktion. Kann zur Konstanten Funktion 1/N konvertiert werden
 -> weist jedem Term, der dem bag-of-word entspricht, die gleiche Wahrscheinlichkeit zu 
  
+* 	(Nur einzelne fixed-size windows werden verwendet, ranging from 20 to 250)
+* 	Es gibt auch mixe, in welchen Modelle sowohl aus Kandidaten Models als auch aus global language models bestehen
+
+	
+Das Schätzen von non-relevance models ist problematisch:
+Das Problem ist, dass man nicht beweisen kann, dass Kandidaten keine Experten sind
  
  
-•	(Nur einzelne fixed-size windows werden verwendet, ranging from 20 to 250)
+#### Discriminative Probabilistic Models
+Hält die Verbindung zwischen Kandidaten und Topic fest, in dem es die binärbedingte Wahrscheinlichkeit ausrechnet, ob ein Kandidat-Topic-Paar relevant ist.
+Neigen dazu niedrigere asymptotische Fehler zu haben, wenn sich die Trainings-Set-Größe erhöht.
+Wenn Trainings Daten verfügbar sind werden sie präferiert.
+Weniger Modellannahmen, lassen Daten für sich selbst sprechen. Beispiel: Learning to Rank Models
+(DLF discriminative learning framework) Basieren auf einer Originalen IR Theorie: PRP (probability ranking principle)
+-> Dokumente sollten nach ihrer abnehmenden Relevanzwahrscheinlichkeit sortiert werden
+-> Binäre Relevanzeinschätzung: 1 = relevant, 0 = 0 nicht relevant
+ 
+Wenn man zu jedem experten-query paar (ek,qm) (von welchen angenommen wird, dass diese unabhängig generiert werden) die Relevanzeinschätzung rmk angibt, ergibt sich folgende Formel für die bedingte Wahrscheinlichkeit: 
  
  
-•	Es gibt auch mixe, in welchen Modelle sowohl aus Kandidaten Models als auch aus global language models bestehen
+* 	Rmk = Relevanzeinschätzung
+* 	L = bedingte Wahrscheinlichkeit
+* 	ek,qm =  experten-query paar
+* 	M = Anzahl der Querys
+* 	K = Anzahl der Experten
+* 	P wird zu Pθ parametrisiert
  
  
-•	 
- 
-o	Das Schätzen von non-relevance models ist problematisch:
-	Das Problem ist, dass man nicht beweisen kann, dass Kandidaten keine Experten sind
- 
- 
- 
- 
- 
-o	Discriminative Probabilistic Models
-	 hält die Verbindung zwischen Kandidaten und Topic fest, in dem es die binärbedingte Wahrscheinlichkeit ausrechnet, ob ein Kandidat-Topic-Paar relevant ist
-	Neigen dazu niedrigere asymptotische Fehler zu haben, wenn sich die Trainings-Set-Größe erhöht
-	Wenn Trainings Daten verfügbar sind werden sie präferiert 
-	Weniger Modellannahmen, lassen Daten für sich selbst sprechen
-	Beispiel: Learning to Rank Models
-	DLF discriminative learning framework) Basieren auf einer Originalen IR Theorie: PRP (probability ranking principle)
-•	Dokumente sollten nach ihrer abnehmenden Relevanzwahrscheinlichkeit sortiert werden
-•	Binäre Relevanzeinschätzung: 1 = relevant, 0 = 0 nicht relevant
- 
- 
-•	Angesichts des Kandidaten e und der query q wird die Chancenverteilung für das Ranking des Kandidaten verwendet
-•	DLF Sieht Expertenranking als typische binäres Klassifikationsproblem an und behandelt query-Experten-Paare, wenn sie relevant sind als positive Daten und wenn sie irrelevant sind als negative Daten
- 
-•	Wenn man zu jedem experten-query paar (ek,qm) (von welchen angenommen wird, dass diese unabhängig generiert werden) die Relevanzeinschätzung rmk angibt, ergibt sich folgende Formel für die bedingte Wahrscheinlichkeit: 
- 
- 
-•	Rmk = Relevanzeinschätzung
-•	L = bedingte Wahrscheinlichkeit
-•	ek,qm =  experten-query paar
-•	M = Anzahl der Querys
-•	K = Anzahl der Experten
-•	P wird zu Pθ parametrisiert
- 
- 
-•	Es lassen sich zwei probabilistisch Modelle vom DLF ableiten:
-•	Arithmetic Mean Discriminative (AMD)
-•	Dokument d bildet hier auch eine Brücke zwischen Experten e und query q
-•	Entweder muss d relevant für q sein, oder e ist relevant für d
-•	Die endgültige Relevanzeinschätzung wird getroffen, in dem man über alle Dokumente geht:
+Es lassen sich zwei probabilistisch Modelle vom DLF ableiten:
+##### Arithmetic Mean Discriminative (AMD):
+* Dokument d bildet hier auch eine Brücke zwischen Experten e und query q
+* Entweder muss d relevant für q sein, oder e ist relevant für d
+* Die endgültige Relevanzeinschätzung wird getroffen, in dem man über alle Dokumente geht:
  
  
  
-•	P(r1 = 1|q,dt) = query-document Relevanz
-•	P(r2 = 1|e,dt) = document-Kandidaten Verbindung
-•	P(dt) = vorherige Wahrscheinlichkeit eines Dokuments
+*       P(r1 = 1|q,dt) = query-document Relevanz
+* 	P(r2 = 1|e,dt) = document-Kandidaten Verbindung
+* 	P(dt) = vorherige Wahrscheinlichkeit eines Dokuments
 -> Mit höheren Werten in diesen beiden Variablen würde ein Dokument mehr am Wert Pθ(r = 1|e,q) beitragen
 -> sind beide mithilfe einer logistischen Funktion über eine lineare Kombination der Features modelliert und werden normalerweise wie folgt parametrisiert:
  
  
  
  
-•	σ(x) = 1/(1 + exp(−x)) ist die Standard logistische Funktion
-•	fi(q,dt) = Query-Dokument Feature, welches die Relevanz eines Dokumentes mit Bezug auf die Abfrage identifiziert
-•	gj(e,dt) ist ein Dokument-Kandidaten Feature, welches die Stärke der Dokument-Kandidaten Verbindung beschreibt
-•	αi and βj sind Gewichtungsparameter, welche durch das Erhöhen der bedingten Wahrscheinlichkeit innerhalb der Testdaten gelernt wurden
+* 	σ(x) = 1/(1 + exp(−x)) ist die Standard logistische Funktion
+* 	fi(q,dt) = Query-Dokument Feature, welches die Relevanz eines Dokumentes mit Bezug auf die Abfrage identifiziert
+* 	gj(e,dt) ist ein Dokument-Kandidaten Feature, welches die Stärke der Dokument-Kandidaten Verbindung beschreibt
+* 	αi and βj sind Gewichtungsparameter, welche durch das Erhöhen der bedingten Wahrscheinlichkeit innerhalb der Testdaten gelernt wurden
  
-•	Pθ(r = 1|e,q) ist das arithmetische Mittel von P(r = 1|q, d,e) mit Bezug auf das Dokument d
-•	Da sich im Machine Learning gezeigt hat, dass sich das geometrische Mittel öfter besser eignet, wurde ein alternatives Model, das geometric mean discriminative (GMD) Model entworfen, bei welchem Pθ(r = 1|e,q) mit Hilfe des geometrischen Mittels modelliert wird
+* 	Pθ(r = 1|e,q) ist das arithmetische Mittel von P(r = 1|q, d,e) mit Bezug auf das Dokument d
+
+Da sich im Machine Learning gezeigt hat, dass sich das geometrische Mittel öfter besser eignet, wurde ein alternatives Model, das geometric mean discriminative (GMD) Model entworfen, bei welchem Pθ(r = 1|e,q) mit Hilfe des geometrischen Mittels modelliert wird
  
-•	Daten werden mit Hilfe von Trainingsdaten automatisch gelernt anstatt manuelle implementiert und angepasst zu werden. 
-•	Relevanz eines Experten wird explizit in Bezug auf eine Abfrage gemessen
+Daten werden mit Hilfe von Trainingsdaten automatisch gelernt anstatt manuelle implementiert und angepasst zu werden. 
+Relevanz eines Experten wird explizit in Bezug auf eine Abfrage gemessen
  
  
- 
-•	Learning to Rank:
-•	Automatische Konstruktion eines Rankingmodells mit Hilfe von Trainingsdaten
-•	Punktweise, paarweise oder Listweise
-•	DLF kann auch als punktweise L2R angesehen werden
- 
-AMD und GMD übertreffen viele andere Modelle (wie das Candidate Model)
- 
+AMD und GMD übertreffen viele andere Modelle (wie das Candidate Model) 
 -> Fehlerhafte, falsch ausgewählte oder nicht vorhandene Trainingsdaten können diesen Effekt sehr schnell zerstören! In solchen Fällen sind generative Modelle vorteilhafter
  
 
