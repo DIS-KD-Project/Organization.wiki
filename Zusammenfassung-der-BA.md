@@ -20,9 +20,6 @@
 * Varianz Ausgabeformate
 * Asynchrone Laufzeit -> Keine prozessualen Abhängigkeiten
 
-### Entwicklungskonzept
-
-
 ### Extrahierung der XPath Terme über Entwicklerwerkzeuge des Browsers
 
 | Informationen  | XPath - Term |
