@@ -93,6 +93,7 @@ Expertenkandidaten werden anhand der Wahrscheinlichkeit P(e|q), der Wahrscheinli
  
 Berechnen die Wahrscheinlichkeit, dass Kandidat e von dem Model (welches von der query q ausgehend geschätzt wird) abgebildet wird. -> P(e|q) 
 Grundlage für dieses Modell ist das two-stage language Model -> Kombiniert relevance und cooccurrence model 
+![](https://ibb.co/p1vYc9T)
 
  
 * 	P(d|q) = (document relevance model), also die Wahrscheinlichkeit, dass Dokument d für die query q relevant ist. (wird mit Hilfe des standard language models geschätzt)
